@@ -20,7 +20,7 @@ export default function FollowUpTable({ followUps, onAction }) {
 
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full border-t border-line text-sm">
           <thead className="bg-slate-50/70">
             <tr>

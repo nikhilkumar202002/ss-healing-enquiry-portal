@@ -2,7 +2,6 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Sparkles } from 'lucide-react'
 import Card from '../common/Card'
 import EmptyState from '../common/EmptyState'
-import { prefersReducedMotion } from '../../utils/motion'
 
 const MAX_SERVICES = 8
 
@@ -68,7 +67,7 @@ export default function ServiceBreakdownChart({ services = [] }) {
               <XAxis type="number" allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#667085', fontSize: 12 }} />
               <YAxis type="category" dataKey="service_name" width={160} axisLine={false} tickLine={false} tick={<ServiceTick />} interval={0} />
               <Tooltip content={<ServiceTooltip />} cursor={{ fill: '#F5EDF5', opacity: 0.6 }} />
-              <Bar dataKey="count" fill="#873D83" radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={!prefersReducedMotion} />
+              <Bar dataKey="count" fill="#873D83" radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

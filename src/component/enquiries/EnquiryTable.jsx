@@ -11,14 +11,14 @@ import { cn } from '../../utils/classes'
 
 /*
  * Columns drop out as the screen narrows (details move under the name / service):
- *   md:  ID, name, WhatsApp, service, received, status
- *   lg:  + source       xl: + next follow-up       2xl: + email, location, category
+ *   md:  ID, name (+ WhatsApp underneath), service, received, status
+ *   lg:  + WhatsApp, source     xl: + next follow-up     2xl: + email, location, category
  * Below md, rows become cards.
  */
 const COLUMNS = [
   { key: 'enquiry_no', label: 'Enquiry ID', sortable: true },
   { key: 'name', label: 'Full Name', sortable: true },
-  { key: 'whatsapp', label: 'WhatsApp Number' },
+  { key: 'whatsapp', label: 'WhatsApp Number', className: 'hidden lg:table-cell' },
   { key: 'email', label: 'Email', className: 'hidden 2xl:table-cell', full: true },
   { key: 'location', label: 'Location', className: 'hidden 2xl:table-cell', full: true },
   { key: 'category', label: 'Service Category', className: 'hidden 2xl:table-cell', full: true },
@@ -59,7 +59,7 @@ export default function EnquiryTable({ enquiries, onAction, sort, onSort, compac
   return (
     <>
       {/* Tablet and desktop */}
-      <div className="hidden overflow-x-auto md:block">
+      <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full border-t border-line text-sm">
           <thead className="bg-slate-50/70">
             <tr>
@@ -86,14 +86,15 @@ export default function EnquiryTable({ enquiries, onAction, sort, onSort, compac
                     <Avatar name={e.name} size="sm" />
                     <div className="min-w-0">
                       <p className="max-w-44 truncate font-medium text-heading">{e.name}</p>
-                      {/* Shown here until the Email / Location columns appear */}
+                      {/* Secondary line: WhatsApp until its column appears, then email / location until theirs do */}
+                      <p className="max-w-44 truncate text-xs text-muted tabular-nums lg:hidden">{e.whatsapp_number}</p>
                       {(e.email || e.location) && (
-                        <p className="max-w-44 truncate text-xs text-muted 2xl:hidden">{e.email ?? e.location}</p>
+                        <p className="hidden max-w-44 truncate text-xs text-muted lg:block 2xl:hidden">{e.email ?? e.location}</p>
                       )}
                     </div>
                   </div>
                 </td>
-                <td className={cn(td, 'whitespace-nowrap text-body tabular-nums')}>{e.whatsapp_number}</td>
+                <td className={cn(td, 'hidden whitespace-nowrap text-body tabular-nums lg:table-cell')}>{e.whatsapp_number}</td>
                 {!compact && (
                   <>
                     <td className={cn(td, 'hidden max-w-52 truncate text-body 2xl:table-cell')}>{e.email ?? '—'}</td>

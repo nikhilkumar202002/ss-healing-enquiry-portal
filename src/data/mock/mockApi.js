@@ -3,7 +3,8 @@
  * import that only runs when USE_MOCK_DATA is true (never in production builds).
  *
  * Like the real backend, every call is scoped to the signed-in founder, worked
- * out from the session token. Data lives in memory and resets on page reload.
+ * out from the session token. Changes are kept in sessionStorage, so they
+ * survive a page refresh but reset when the browser tab is closed.
  */
 
 import { createSeed } from './seed'
@@ -13,7 +14,34 @@ import { DAY_MS, formatShortDate } from '../../utils/format'
 import { followUpState } from '../../utils/followups'
 import { getStoredToken } from '../../services/api'
 
-const db = createSeed()
+const STORAGE_KEY = 'ssh_mock_db_v1'
+
+function loadDb() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY))
+    if (saved?.enquiries && saved?.profiles) return saved
+  } catch {
+    // Fall through to fresh demo data.
+  }
+  return createSeed()
+}
+
+const db = loadDb()
+
+function save() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(db))
+  } catch {
+    // Storage full (e.g. a large demo photo): changes stay in memory only.
+  }
+}
+
+// Wraps a write so the demo data is saved after it succeeds.
+const persisted = (fn) => async (...args) => {
+  const result = await fn(...args)
+  save()
+  return result
+}
 const TOKEN_PREFIX = 'mock-session-'
 
 const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -207,7 +235,7 @@ export const enquiries = {
     }
   },
 
-  async create(payload) {
+  create: persisted(async (payload) => {
     await delay(500)
     const founderId = currentFounderId()
     const service = validateEnquiryPayload(founderId, payload)
@@ -241,9 +269,9 @@ export const enquiries = {
     addActivity(id, 'received', { meta: { source: payload.source, manual: true } })
     if (payload.status && payload.status !== 'new') changeStatus(enquiry, payload.status)
     return clone(enquiry)
-  },
+  }),
 
-  async update(id, payload) {
+  update: persisted(async (id, payload) => {
     await delay(500)
     const founderId = currentFounderId()
     const enquiry = ownEnquiry(founderId, id)
@@ -263,15 +291,15 @@ export const enquiries = {
     })
     addActivity(enquiry.id, 'details_updated')
     return clone(enquiry)
-  },
+  }),
 
-  async updateStatus(id, { status, converted_at }) {
+  updateStatus: persisted(async (id, { status, converted_at }) => {
     await delay(400)
     if (!STATUS_ORDER.includes(status)) throw httpError(422, 'Unknown status.')
     const enquiry = ownEnquiry(currentFounderId(), id)
     changeStatus(enquiry, status, converted_at)
     return clone(enquiry)
-  },
+  }),
 
   async listNotes(id) {
     await delay(200)
@@ -279,13 +307,13 @@ export const enquiries = {
     return db.activities.filter((a) => a.enquiry_id === enquiry.id && a.type === 'note').map(clone)
   },
 
-  async addNote(id, { body }) {
+  addNote: persisted(async (id, { body }) => {
     await delay(300)
     const enquiry = ownEnquiry(currentFounderId(), id)
     if (!body?.trim()) throw httpError(422, 'Write a note first.')
     enquiry.updated_at = nowIso()
     return clone(addActivity(enquiry.id, 'note', { body: body.trim() }))
-  },
+  }),
 }
 
 /* ------------------------------------------------------------ follow-ups */
@@ -320,7 +348,7 @@ export const followUps = {
     return { data: rows, summary }
   },
 
-  async create({ enquiry_id, scheduled_at, method, notes, reminder }) {
+  create: persisted(async ({ enquiry_id, scheduled_at, method, notes, reminder }) => {
     await delay(400)
     const enquiry = ownEnquiry(currentFounderId(), enquiry_id)
     if (new Date(scheduled_at).getTime() <= Date.now()) {
@@ -349,10 +377,10 @@ export const followUps = {
     if (['new', 'contacted'].includes(enquiry.status)) changeStatus(enquiry, 'follow_up')
     syncNextFollowUp(enquiry)
     return withEnquiry(followUp)
-  },
+  }),
 
   // PATCH /follow-ups/:id: reschedule, complete or cancel.
-  async update(id, changes) {
+  update: persisted(async (id, changes) => {
     await delay(400)
     const founderId = currentFounderId()
     const followUp = ownFollowUp(founderId, id)
@@ -384,7 +412,7 @@ export const followUps = {
 
     syncNextFollowUp(enquiry)
     return withEnquiry(followUp)
-  },
+  }),
 }
 
 /* ------------------------------------------------------------- dashboard */
@@ -468,14 +496,14 @@ export const notifications = {
       .slice(0, 15)
       .map(clone)
   },
-  async markRead(id) {
+  markRead: persisted(async (id) => {
     await delay(100)
     const founderId = currentFounderId()
     const n = db.notifications.find((x) => x.id === Number(id) && x.founder_id === founderId)
     if (!n) throw httpError(404, 'Notification not found.')
     n.read_at ??= nowIso()
     return clone(n)
-  },
+  }),
 }
 
 /* --------------------------------------------------------------- profile */
@@ -485,12 +513,12 @@ export const profile = {
     await delay(200)
     return clone(db.profiles[currentFounderId()])
   },
-  async update({ name, phone, designation, profile_image }) {
+  update: persisted(async ({ name, phone, designation, profile_image }) => {
     await delay(500)
     const p = db.profiles[currentFounderId()]
     Object.assign(p, { name, phone, designation, ...(profile_image !== undefined && { profile_image }) })
     return clone(p)
-  },
+  }),
   async changePassword() {
     await delay(400)
     throw httpError(503, 'Password changes need the live server. Nothing was changed.')

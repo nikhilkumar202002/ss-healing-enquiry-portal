@@ -4,7 +4,6 @@ import Card from '../common/Card'
 import EmptyState from '../common/EmptyState'
 import { STATUSES } from '../../config/statusConfig'
 import { percent } from '../../utils/format'
-import { prefersReducedMotion } from '../../utils/motion'
 
 function StatusTooltip({ active, payload, total }) {
   if (!active || !payload?.length) return null
@@ -41,7 +40,7 @@ export default function EnquiryStatusChart({ breakdown = [] }) {
                   paddingAngle={2}
                   cornerRadius={4}
                   stroke="none"
-                  isAnimationActive={!prefersReducedMotion}
+                  isAnimationActive={false}
                 >
                   {slices.map((item) => (
                     <Cell key={item.status} fill={STATUSES[item.status].color} />

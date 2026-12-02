@@ -2,7 +2,6 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { LineChart } from 'lucide-react'
 import Card from '../common/Card'
 import EmptyState from '../common/EmptyState'
-import { prefersReducedMotion } from '../../utils/motion'
 
 function ChartTooltip({ active, payload, label, bucket }) {
   if (!active || !payload?.length) return null
@@ -62,7 +61,7 @@ export default function EnquiryActivityChart({ data = [], bucket = 'day', rangeT
                 strokeWidth={2.5}
                 fill="url(#enquiry-fill)"
                 activeDot={{ r: 5, fill: '#873D83', stroke: '#fff', strokeWidth: 2 }}
-                isAnimationActive={!prefersReducedMotion}
+                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>
