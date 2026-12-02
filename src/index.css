@@ -1,5 +1,62 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Google Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* SS Healing Rays brand palette */
+  --color-primary: #873d83;
+  --color-primary-hover: #71316e;
+  --color-accent: #c64d87;
+  --color-heading: #20243f;
+  --color-body: #475467;
+  --color-muted: #667085;
+  --color-app: #f8f9fc;
+  --color-card: #ffffff;
+  --color-lavender: #f5edf5;
+  --color-line: #e7e7ef;
+  --color-success: #16865c;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-info: #2563eb;
+
+  --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(32 36 63 / 0.18), 0 2px 6px -2px rgb(32 36 63 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-app font-sans text-sm text-body;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }

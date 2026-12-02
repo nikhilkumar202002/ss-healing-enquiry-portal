@@ -1,0 +1,40 @@
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { GuestRoute, ProtectedRoute } from './ProtectedRoute'
+import AuthLayout from '../layouts/AuthLayout'
+import DashboardLayout from '../layouts/DashboardLayout'
+import Login from '../pages/auth/Login'
+import { CardSkeleton } from '../component/common/LoadingSkeleton'
+
+// Pages load on demand so the login screen doesn't download the chart library.
+const Dashboard = lazy(() => import('../pages/dashboard/Dashboard'))
+const Enquiries = lazy(() => import('../pages/enquiries/Enquiries'))
+const EnquiryDetails = lazy(() => import('../pages/enquiries/EnquiryDetails'))
+const FollowUps = lazy(() => import('../pages/followups/FollowUps'))
+const Profile = lazy(() => import('../pages/profile/Profile'))
+
+const page = (element) => <Suspense fallback={<CardSkeleton lines={5} />}>{element}</Suspense>
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<GuestRoute />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={page(<Dashboard />)} />
+          <Route path="/enquiries" element={page(<Enquiries />)} />
+          <Route path="/enquiries/:id" element={page(<EnquiryDetails />)} />
+          <Route path="/follow-ups" element={page(<FollowUps />)} />
+          <Route path="/profile" element={page(<Profile />)} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  )
+}
