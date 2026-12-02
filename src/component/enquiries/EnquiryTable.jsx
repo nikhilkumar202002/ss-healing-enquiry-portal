@@ -1,73 +1,132 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import Avatar from '../common/Avatar'
 import StatusBadge from '../common/StatusBadge'
-import EnquiryActionsMenu from './EnquiryActionsMenu'
-import UpdateStatusModal from './UpdateStatusModal'
-import ScheduleFollowUpModal from './ScheduleFollowUpModal'
-import { formatDate, formatTime } from '../../utils/format'
+import ActionMenu from '../common/ActionMenu'
+import { enquiryMenuItems } from './enquiryActions'
+import { getCategoryName } from '../../config/serviceCatalog'
+import { sourceLabel } from '../../config/statusConfig'
+import { formatDate, formatDateTime, formatRelativeDay, formatTime } from '../../utils/format'
+import { cn } from '../../utils/classes'
 
-const th = 'px-4 py-3 text-left text-xs font-medium whitespace-nowrap text-muted first:pl-5 last:pr-5'
-const td = 'px-4 py-3.5 align-middle first:pl-5 last:pr-5'
+/*
+ * Columns drop out as the screen narrows (details move under the name / service):
+ *   md:  ID, name, WhatsApp, service, received, status
+ *   lg:  + source       xl: + next follow-up       2xl: + email, location, category
+ * Below md, rows become cards.
+ */
+const COLUMNS = [
+  { key: 'enquiry_no', label: 'Enquiry ID', sortable: true },
+  { key: 'name', label: 'Full Name', sortable: true },
+  { key: 'whatsapp', label: 'WhatsApp Number' },
+  { key: 'email', label: 'Email', className: 'hidden 2xl:table-cell', full: true },
+  { key: 'location', label: 'Location', className: 'hidden 2xl:table-cell', full: true },
+  { key: 'category', label: 'Service Category', className: 'hidden 2xl:table-cell', full: true },
+  { key: 'service_name', label: 'Interested Service', sortable: true },
+  { key: 'source', label: 'Source', className: 'hidden lg:table-cell' },
+  { key: 'created_at', label: 'Received Date', sortable: true },
+  { key: 'status', label: 'Status', sortable: true },
+  { key: 'next_follow_up', label: 'Next Follow-up', sortable: true, className: 'hidden xl:table-cell', full: true },
+]
 
-export default function EnquiryTable({ enquiries, onChanged }) {
-  const [action, setAction] = useState(null) // { type: 'status' | 'follow-up', enquiry }
+const th = 'px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-muted first:pl-5 last:pr-5'
+const td = 'px-3 py-3.5 align-middle first:pl-5 last:pr-5'
 
-  const actionsFor = (enquiry) => (
-    <EnquiryActionsMenu
-      enquiry={enquiry}
-      onUpdateStatus={() => setAction({ type: 'status', enquiry })}
-      onScheduleFollowUp={() => setAction({ type: 'follow-up', enquiry })}
-    />
+function SortHeader({ column, sort, onSort }) {
+  if (!column.sortable || !onSort) return column.label
+  const active = sort?.key === column.key
+  const Icon = !active ? ArrowUpDown : sort.dir === 'asc' ? ArrowUp : ArrowDown
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(column.key)}
+      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 hover:text-heading', active && 'text-heading')}
+    >
+      {column.label}
+      <Icon className={cn('size-3.5', !active && 'opacity-50')} aria-hidden="true" />
+    </button>
   )
+}
+
+const ariaSort = (column, sort) =>
+  column.sortable && sort?.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+
+export default function EnquiryTable({ enquiries, onAction, sort, onSort, compact = false }) {
+  const navigate = useNavigate()
+  const columns = compact ? COLUMNS.filter((c) => !c.full) : COLUMNS
+  const menu = (enquiry) => <ActionMenu label={`Actions for ${enquiry.name}`} items={enquiryMenuItems(enquiry, { open: onAction, navigate })} />
 
   return (
     <>
       {/* Tablet and desktop */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[960px] border-t border-line text-sm">
+        <table className="w-full border-t border-line text-sm">
           <thead className="bg-slate-50/70">
             <tr>
-              <th scope="col" className={th}>Enquiry ID</th>
-              <th scope="col" className={th}>Client Name</th>
-              <th scope="col" className={th}>Contact Number</th>
-              <th scope="col" className={th}>Interested Service</th>
-              <th scope="col" className={th}>Source</th>
-              <th scope="col" className={th}>Received Date</th>
-              <th scope="col" className={th}>Status</th>
-              <th scope="col" className={`${th} text-right`}>
+              {columns.map((column) => (
+                <th key={column.key} scope="col" aria-sort={ariaSort(column, sort)} className={cn(th, column.className)}>
+                  <SortHeader column={column} sort={sort} onSort={onSort} />
+                </th>
+              ))}
+              <th scope="col" className={cn(th, 'text-right')}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {enquiries.map((enquiry) => (
-              <tr key={enquiry.id} className="transition-colors hover:bg-slate-50/60">
+            {enquiries.map((e) => (
+              <tr key={e.id} className="transition-colors hover:bg-slate-50/60">
                 <td className={td}>
-                  <Link to={`/enquiries/${enquiry.id}`} className="font-medium whitespace-nowrap text-heading hover:text-primary">
-                    {enquiry.id}
+                  <Link to={`/enquiries/${e.id}`} className="font-medium whitespace-nowrap text-heading hover:text-primary">
+                    {e.enquiry_no}
                   </Link>
                 </td>
                 <td className={td}>
                   <div className="flex items-center gap-3">
-                    <Avatar name={enquiry.name} size="sm" />
+                    <Avatar name={e.name} size="sm" />
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-heading">{enquiry.name}</p>
-                      {enquiry.email && <p className="max-w-48 truncate text-xs text-muted">{enquiry.email}</p>}
+                      <p className="max-w-44 truncate font-medium text-heading">{e.name}</p>
+                      {/* Shown here until the Email / Location columns appear */}
+                      {(e.email || e.location) && (
+                        <p className="max-w-44 truncate text-xs text-muted 2xl:hidden">{e.email ?? e.location}</p>
+                      )}
                     </div>
                   </div>
                 </td>
-                <td className={`${td} whitespace-nowrap text-body tabular-nums`}>{enquiry.phone}</td>
-                <td className={`${td} text-body`}>{enquiry.service}</td>
-                <td className={`${td} whitespace-nowrap text-body`}>{enquiry.source}</td>
-                <td className={`${td} whitespace-nowrap`}>
-                  <p className="text-body">{formatDate(enquiry.received_at)}</p>
-                  <p className="text-xs text-muted">{formatTime(enquiry.received_at)}</p>
+                <td className={cn(td, 'whitespace-nowrap text-body tabular-nums')}>{e.whatsapp_number}</td>
+                {!compact && (
+                  <>
+                    <td className={cn(td, 'hidden max-w-52 truncate text-body 2xl:table-cell')}>{e.email ?? '—'}</td>
+                    <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{e.location ?? '—'}</td>
+                    <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{getCategoryName(e.category)}</td>
+                  </>
+                )}
+                <td className={td}>
+                  <p className="max-w-52 truncate text-body" title={e.service_name}>
+                    {e.service_name}
+                  </p>
+                  <p className={cn('text-xs text-muted', !compact && '2xl:hidden')}>{getCategoryName(e.category)}</p>
+                </td>
+                <td className={cn(td, 'hidden whitespace-nowrap text-body lg:table-cell')}>{sourceLabel(e.source)}</td>
+                <td className={cn(td, 'whitespace-nowrap')}>
+                  <p className="text-body">{formatDate(e.created_at)}</p>
+                  <p className="text-xs text-muted">{formatTime(e.created_at)}</p>
                 </td>
                 <td className={td}>
-                  <StatusBadge status={enquiry.status} />
+                  <StatusBadge status={e.status} />
                 </td>
-                <td className={`${td} text-right`}>{actionsFor(enquiry)}</td>
+                {!compact && (
+                  <td className={cn(td, 'hidden whitespace-nowrap xl:table-cell')}>
+                    {e.next_follow_up ? (
+                      <span className={cn('text-body', new Date(e.next_follow_up) < new Date() && 'font-medium text-error')} title={formatDateTime(e.next_follow_up)}>
+                        {formatRelativeDay(e.next_follow_up)}, {formatTime(e.next_follow_up)}
+                      </span>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                )}
+                <td className={cn(td, 'text-right')}>{menu(e)}</td>
               </tr>
             ))}
           </tbody>
@@ -76,39 +135,37 @@ export default function EnquiryTable({ enquiries, onChanged }) {
 
       {/* Mobile */}
       <ul className="divide-y divide-line border-t border-line md:hidden">
-        {enquiries.map((enquiry) => (
-          <li key={enquiry.id} className="flex gap-3 px-4 py-4">
-            <Avatar name={enquiry.name} size="sm" />
+        {enquiries.map((e) => (
+          <li key={e.id} className="flex gap-3 px-4 py-4">
+            <Avatar name={e.name} size="sm" />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link to={`/enquiries/${enquiry.id}`} className="block truncate font-medium text-heading hover:text-primary">
-                    {enquiry.name}
+                  <Link to={`/enquiries/${e.id}`} className="block truncate font-medium text-heading hover:text-primary">
+                    {e.name}
                   </Link>
                   <p className="text-xs text-muted">
-                    {enquiry.id} · {formatDate(enquiry.received_at)}
+                    {e.enquiry_no} · {formatDate(e.created_at)}
                   </p>
                 </div>
-                <div className="-mt-1 -mr-1.5">{actionsFor(enquiry)}</div>
+                <div className="-mt-1 -mr-1.5">{menu(e)}</div>
               </div>
               <p className="mt-1.5 truncate text-[13px] text-body">
-                {enquiry.service} · via {enquiry.source}
+                {e.service_name} · via {sourceLabel(e.source)}
               </p>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <StatusBadge status={enquiry.status} />
-                <span className="text-xs text-muted tabular-nums">{enquiry.phone}</span>
+                <StatusBadge status={e.status} />
+                <span className="text-xs text-muted tabular-nums">{e.whatsapp_number}</span>
               </div>
+              {e.next_follow_up && !compact && (
+                <p className={cn('mt-1.5 text-xs', new Date(e.next_follow_up) < new Date() ? 'font-medium text-error' : 'text-muted')}>
+                  Next follow-up: {formatRelativeDay(e.next_follow_up)}, {formatTime(e.next_follow_up)}
+                </p>
+              )}
             </div>
           </li>
         ))}
       </ul>
-
-      {action?.type === 'status' && (
-        <UpdateStatusModal key={action.enquiry.id} enquiry={action.enquiry} onClose={() => setAction(null)} onUpdated={onChanged} />
-      )}
-      {action?.type === 'follow-up' && (
-        <ScheduleFollowUpModal key={action.enquiry.id} enquiry={action.enquiry} onClose={() => setAction(null)} onUpdated={onChanged} />
-      )}
     </>
   )
 }

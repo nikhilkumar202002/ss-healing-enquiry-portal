@@ -3,7 +3,6 @@ import { LogOut } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Avatar from '../common/Avatar'
 import { NAV_SECTIONS } from '../../config/navigation'
-import { ROLE_LABELS } from '../../config/constants'
 import { useAuth } from '../../hooks/useAuth'
 import { cn } from '../../utils/classes'
 
@@ -43,10 +42,11 @@ export default function SidebarContent({ collapsed = false, onNavigate }) {
               <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted uppercase">{section.label}</p>
             )}
             <ul className="space-y-1">
-              {section.items.map(({ to, label, icon: Icon }) => (
+              {section.items.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
                   <NavLink
                     to={to}
+                    end={end}
                     onClick={onNavigate}
                     title={collapsed ? label : undefined}
                     className={({ isActive }) =>
@@ -88,7 +88,7 @@ export default function SidebarContent({ collapsed = false, onNavigate }) {
             {!collapsed && (
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-heading">{user.name}</p>
-                <p className="truncate text-xs text-muted">{ROLE_LABELS[user.role]}</p>
+                <p className="truncate text-xs text-muted">{user.short_designation}</p>
               </div>
             )}
             <button

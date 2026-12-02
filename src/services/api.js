@@ -1,7 +1,10 @@
 import axios from 'axios'
 
-// Demo mode stays on until VITE_USE_MOCK_API is set to "false".
-export const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false'
+// Demo data only ever runs in development. Production builds always call the API.
+export const USE_MOCK_DATA = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_DATA !== 'false'
+
+// Loaded on demand so the demo data never ships in a production bundle.
+export const loadMock = () => import('../data/mock/mockApi.js')
 
 export const TOKEN_KEY = 'ssh_auth_token'
 
@@ -11,6 +14,16 @@ export const api = axios.create({
 })
 
 export const getStoredToken = () => localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY)
+
+export function storeToken(token, remember) {
+  clearToken()
+  ;(remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(TOKEN_KEY)
+}
 
 api.interceptors.request.use((config) => {
   const token = getStoredToken()
@@ -28,12 +41,13 @@ api.interceptors.response.use(
 
 // Laravel API resources wrap payloads in { data: ... }.
 export const unwrap = (response) => response.data?.data ?? response.data
+// Paginated resources keep both data and meta.
+export const unwrapPage = (response) => ({ data: response.data.data, meta: response.data.meta })
 
 export const getErrorMessage = (error, fallback = 'Something went wrong. Please try again.') =>
-  error?.response?.data?.message ?? error?.message ?? fallback
+  error?.response?.data?.message ?? (error?.request && !error?.response ? 'Could not reach the server. Check your connection.' : null) ?? error?.message ?? fallback
 
-// Short delay so loading states behave like a real request in demo mode.
-export const mockDelay = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms))
+export const getStatusCode = (error) => error?.response?.status
 
-// Success messages must not claim data was saved when it wasn't.
-export const savedMessage = (message) => (USE_MOCK_API ? `${message} (demo data only, not saved to a server)` : message)
+// Success messages must not suggest demo data reached a server.
+export const savedMessage = (message) => (USE_MOCK_DATA ? `${message} (demo data)` : message)

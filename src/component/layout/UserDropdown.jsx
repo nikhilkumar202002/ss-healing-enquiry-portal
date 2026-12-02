@@ -5,7 +5,6 @@ import toast from 'react-hot-toast'
 import Avatar from '../common/Avatar'
 import { useAuth } from '../../hooks/useAuth'
 import { useDismiss } from '../../hooks/useDismiss'
-import { ROLE_LABELS } from '../../config/constants'
 
 const itemClass =
   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-body transition-colors hover:bg-slate-50 hover:text-heading'
@@ -36,7 +35,7 @@ export default function UserDropdown() {
         <Avatar name={user.name} src={user.profile_image} />
         <span className="hidden text-left sm:block">
           <span className="block max-w-36 truncate text-sm font-medium text-heading">{user.name}</span>
-          <span className="block text-xs text-muted">{ROLE_LABELS[user.role]}</span>
+          <span className="block max-w-36 truncate text-xs text-muted">{user.short_designation}</span>
         </span>
         <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden="true" />
       </button>
@@ -52,7 +51,7 @@ export default function UserDropdown() {
               <UserRound className="size-4 text-muted" aria-hidden="true" />
               My Profile
             </Link>
-            <Link to="/profile#change-password" onClick={() => setOpen(false)} className={itemClass}>
+            <Link to="/profile/change-password" onClick={() => setOpen(false)} className={itemClass}>
               <KeyRound className="size-4 text-muted" aria-hidden="true" />
               Change Password
             </Link>

@@ -2,7 +2,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { PieChart as PieIcon } from 'lucide-react'
 import Card from '../common/Card'
 import EmptyState from '../common/EmptyState'
-import { STATUSES } from '../../config/constants'
+import { STATUSES } from '../../config/statusConfig'
 import { percent } from '../../utils/format'
 import { prefersReducedMotion } from '../../utils/motion'
 
@@ -24,7 +24,7 @@ export default function EnquiryStatusChart({ breakdown = [] }) {
   const slices = breakdown.filter((item) => item.count > 0)
 
   return (
-    <Card title="Enquiry Status" titleId="status-title" description="Where your enquiries stand right now">
+    <Card title="Enquiry Status" titleId="status-title" description="Enquiries received in this period, by current status">
       {total === 0 ? (
         <EmptyState icon={PieIcon} title="No enquiries in this period" description="Try a longer date range." />
       ) : (

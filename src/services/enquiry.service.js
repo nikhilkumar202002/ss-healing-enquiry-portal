@@ -1,103 +1,77 @@
-import { api, unwrap, mockDelay, USE_MOCK_API } from './api'
-import { mockEnquiries } from '../data/mockData'
+import { api, unwrap, unwrapPage, USE_MOCK_DATA, loadMock } from './api'
+import { notifyDataChanged } from './dataEvents'
 
-// `role` is only used by the demo data. The real API works out the account
-// (and its category) from the signed-in user's token.
-const mockList = (role) => mockEnquiries[role] ?? []
+const mock = async () => (await loadMock()).enquiries
 
-function findMock(role, id) {
-  const enquiry = mockList(role).find((e) => e.id === id)
-  if (!enquiry) {
-    const error = new Error('Enquiry not found')
-    error.status = 404
-    throw error
+// Only send filters that are set.
+const clean = (params) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null))
+
+// Form values → API payload. The server assigns the founder from the token.
+export function toEnquiryPayload(values) {
+  return {
+    name: values.name.trim(),
+    whatsapp_number: values.whatsapp_number.trim(),
+    phone: values.phone?.trim() || null,
+    email: values.email?.trim() || null,
+    location: values.location?.trim() || null,
+    category: values.category,
+    service_id: values.service_id,
+    source: values.source,
+    message: values.message?.trim() || null,
+    ...(values.status && { status: values.status }),
   }
-  return enquiry
 }
 
-export function sortFollowUps(enquiries) {
-  return enquiries
-    .filter((e) => e.status === 'follow_up' && e.follow_up_at)
-    .sort((a, b) => new Date(a.follow_up_at) - new Date(b.follow_up_at))
+async function write(promise) {
+  const result = await promise
+  notifyDataChanged()
+  return result
 }
 
 export const enquiryService = {
-  async list({ role, status } = {}) {
-    if (USE_MOCK_API) {
-      await mockDelay()
-      const list = mockList(role)
-      return status ? list.filter((e) => e.status === status) : [...list]
-    }
-    return unwrap(await api.get('/enquiries', { params: { status: status || undefined } }))
+  // → { data: [...], meta: { current_page, last_page, per_page, total } }
+  async list(params = {}) {
+    if (USE_MOCK_DATA) return (await mock()).list(clean(params))
+    return unwrapPage(await api.get('/enquiries', { params: clean(params) }))
   },
 
-  async get(id, role) {
-    if (USE_MOCK_API) {
-      await mockDelay()
-      return { ...findMock(role, id) }
-    }
-    // Assumed endpoint: GET /enquiries/{id}.
+  // Lightweight list for "related enquiry" pickers.
+  async options() {
+    if (USE_MOCK_DATA) return (await mock()).options()
+    return unwrap(await api.get('/enquiries', { params: { per_page: 200, fields: 'options' } }))
+  },
+
+  // Includes follow_ups and activities (proposed shape of GET /enquiries/:id).
+  async get(id) {
+    if (USE_MOCK_DATA) return (await mock()).get(id)
     return unwrap(await api.get(`/enquiries/${id}`))
   },
 
-  async create(values, role) {
-    const payload = {
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      email: values.email?.trim() || null,
-      service: values.service,
-      source: values.source,
-      notes: values.notes?.trim() || null,
-    }
-
-    if (USE_MOCK_API) {
-      await mockDelay(600)
-      const list = mockList(role)
-      const nextNumber = Math.max(...list.map((e) => Number(e.id.split('-')[1]))) + 1
-      const enquiry = {
-        id: `ENQ-${nextNumber}`,
-        ...payload,
-        status: 'new',
-        received_at: new Date().toISOString(),
-        follow_up_at: null,
-        priority: null,
-      }
-      list.unshift(enquiry)
-      return enquiry
-    }
-    return unwrap(await api.post('/enquiries', payload))
+  create(values) {
+    const payload = toEnquiryPayload(values)
+    return write(USE_MOCK_DATA ? mock().then((m) => m.create(payload)) : api.post('/enquiries', payload).then(unwrap))
   },
 
-  async updateStatus(id, status, role) {
-    if (USE_MOCK_API) {
-      await mockDelay(500)
-      const enquiry = findMock(role, id)
-      enquiry.status = status
-      if (status !== 'follow_up') {
-        enquiry.follow_up_at = null
-        enquiry.priority = null
-      }
-      return { ...enquiry }
-    }
-    return unwrap(await api.patch(`/enquiries/${id}/status`, { status }))
+  update(id, values) {
+    const payload = toEnquiryPayload(values)
+    return write(USE_MOCK_DATA ? mock().then((m) => m.update(id, payload)) : api.patch(`/enquiries/${id}`, payload).then(unwrap))
   },
 
-  async scheduleFollowUp(id, { follow_up_at, priority }, role) {
-    if (USE_MOCK_API) {
-      await mockDelay(500)
-      const enquiry = findMock(role, id)
-      Object.assign(enquiry, { status: 'follow_up', follow_up_at, priority })
-      return { ...enquiry }
-    }
-    // Assumed endpoint: POST /enquiries/{id}/follow-ups.
-    return unwrap(await api.post(`/enquiries/${id}/follow-ups`, { follow_up_at, priority }))
+  updateStatus(id, { status, converted_at }) {
+    const body = { status, ...(converted_at && { converted_at }) }
+    return write(
+      USE_MOCK_DATA ? mock().then((m) => m.updateStatus(id, body)) : api.patch(`/enquiries/${id}/status`, body).then(unwrap),
+    )
   },
 
-  async listFollowUps({ role } = {}) {
-    if (USE_MOCK_API) {
-      await mockDelay()
-      return sortFollowUps(mockList(role))
-    }
-    return unwrap(await api.get('/follow-ups'))
+  async listNotes(id) {
+    if (USE_MOCK_DATA) return (await mock()).listNotes(id)
+    return unwrap(await api.get(`/enquiries/${id}/notes`))
+  },
+
+  addNote(id, body) {
+    return write(
+      USE_MOCK_DATA ? mock().then((m) => m.addNote(id, { body })) : api.post(`/enquiries/${id}/notes`, { body }).then(unwrap),
+    )
   },
 }

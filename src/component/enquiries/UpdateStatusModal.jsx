@@ -3,24 +3,26 @@ import toast from 'react-hot-toast'
 import Modal from '../common/Modal'
 import Button from '../common/Button'
 import StatusBadge from '../common/StatusBadge'
-import { STATUS_ORDER } from '../../config/constants'
+import { STATUS_ORDER } from '../../config/statusConfig'
 import { enquiryService } from '../../services/enquiry.service'
 import { getErrorMessage, savedMessage } from '../../services/api'
-import { useAuth } from '../../hooks/useAuth'
-import { cn } from '../../utils/classes'
+import { toDateInput } from '../../utils/format'
+import { cn, inputClasses } from '../../utils/classes'
 
-// Mount with a `key` per enquiry so the selection resets.
-export default function UpdateStatusModal({ enquiry, onClose, onUpdated }) {
-  const { user } = useAuth()
+export default function UpdateStatusModal({ enquiry, onClose }) {
   const [status, setStatus] = useState(enquiry.status)
+  const [convertedOn, setConvertedOn] = useState(toDateInput())
   const [saving, setSaving] = useState(false)
 
   const handleSave = async () => {
     setSaving(true)
     try {
-      const updated = await enquiryService.updateStatus(enquiry.id, status, user.role)
+      await enquiryService.updateStatus(enquiry.id, {
+        status,
+        // Noon local time, so the date doesn't shift across time zones.
+        converted_at: status === 'converted' && convertedOn ? new Date(`${convertedOn}T12:00`).toISOString() : undefined,
+      })
       toast.success(savedMessage('Status updated'))
-      onUpdated?.(updated)
       onClose()
     } catch (error) {
       toast.error(getErrorMessage(error, 'Could not update the status.'))
@@ -35,7 +37,7 @@ export default function UpdateStatusModal({ enquiry, onClose, onUpdated }) {
       dismissible={!saving}
       size="sm"
       title="Update status"
-      description={`${enquiry.name} · ${enquiry.id}`}
+      description={`${enquiry.name} · ${enquiry.enquiry_no}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
@@ -65,6 +67,7 @@ export default function UpdateStatusModal({ enquiry, onClose, onUpdated }) {
                 checked={status === value}
                 onChange={() => setStatus(value)}
                 className="size-4 accent-primary"
+                data-autofocus={value === enquiry.status ? true : undefined}
               />
               <StatusBadge status={value} />
               {value === enquiry.status && <span className="ml-auto text-xs text-muted">Current</span>}
@@ -72,8 +75,21 @@ export default function UpdateStatusModal({ enquiry, onClose, onUpdated }) {
           ))}
         </div>
       </fieldset>
-      {status === 'follow_up' && enquiry.status !== 'follow_up' && (
-        <p className="mt-3 text-xs text-muted">Tip: use "Schedule follow-up" to set a date and time as well.</p>
+
+      {status === 'converted' && status !== enquiry.status && (
+        <label className="mt-4 block text-sm font-medium text-heading">
+          Conversion date <span className="font-normal text-muted">(optional)</span>
+          <input
+            type="date"
+            value={convertedOn}
+            max={toDateInput()}
+            onChange={(e) => setConvertedOn(e.target.value)}
+            className={cn(inputClasses(false), 'mt-1.5')}
+          />
+        </label>
+      )}
+      {status === 'follow_up' && enquiry.status !== 'follow_up' && !enquiry.next_follow_up && (
+        <p className="mt-3 text-xs text-muted">Tip: “Schedule follow-up” sets a date and time and updates the status for you.</p>
       )}
     </Modal>
   )

@@ -1,8 +1,10 @@
-import { STATUSES } from '../../config/constants'
+import { FOLLOW_UP_STATUSES, STATUSES } from '../../config/statusConfig'
 import { cn } from '../../utils/classes'
 
-export default function StatusBadge({ status, className }) {
-  const config = STATUSES[status] ?? STATUSES.closed
+// Enquiry status by default; pass type="follow-up" for follow-up states.
+export default function StatusBadge({ status, type = 'enquiry', className }) {
+  const map = type === 'follow-up' ? FOLLOW_UP_STATUSES : STATUSES
+  const config = map[status] ?? map.closed ?? map.cancelled
 
   return (
     <span

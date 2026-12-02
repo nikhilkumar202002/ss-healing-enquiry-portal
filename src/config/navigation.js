@@ -11,26 +11,25 @@ export const NAV_SECTIONS = [
   },
   {
     label: 'Account',
-    items: [{ to: '/profile', label: 'My Profile', icon: UserRound }],
+    items: [{ to: '/profile', label: 'My Profile', icon: UserRound, end: true }],
   },
 ]
 
 // Breadcrumb trail and page name for the header.
 export function getPageMeta(pathname) {
-  const [section, id] = pathname.split('/').filter(Boolean)
+  const [section, sub] = pathname.split('/').filter(Boolean)
 
   switch (section) {
     case 'enquiries':
-      return id
-        ? {
-            title: 'Enquiry details',
-            crumbs: [{ label: 'Workspace' }, { label: 'Enquiries', to: '/enquiries' }, { label: id }],
-          }
+      return sub
+        ? { title: 'Enquiry details', crumbs: [{ label: 'Workspace' }, { label: 'Enquiries', to: '/enquiries' }, { label: 'Details' }] }
         : { title: 'Enquiries', crumbs: [{ label: 'Workspace' }, { label: 'Enquiries' }] }
     case 'follow-ups':
       return { title: 'Follow-ups', crumbs: [{ label: 'Workspace' }, { label: 'Follow-ups' }] }
     case 'profile':
-      return { title: 'My Profile', crumbs: [{ label: 'Account' }, { label: 'My Profile' }] }
+      return sub === 'change-password'
+        ? { title: 'Change password', crumbs: [{ label: 'Account' }, { label: 'My Profile', to: '/profile' }, { label: 'Change password' }] }
+        : { title: 'My Profile', crumbs: [{ label: 'Account' }, { label: 'My Profile' }] }
     default:
       return { title: 'Dashboard', crumbs: [{ label: 'Workspace' }, { label: 'Dashboard' }] }
   }

@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import Breadcrumb from './Breadcrumb'
-import NotificationDropdown from './NotificationDropdown'
+import NotificationDropdown from '../notifications/NotificationDropdown'
 import UserDropdown from './UserDropdown'
 import { getPageMeta } from '../../config/navigation'
 
