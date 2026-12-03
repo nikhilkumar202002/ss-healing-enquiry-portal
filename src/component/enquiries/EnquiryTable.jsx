@@ -11,13 +11,14 @@ import { cn } from '../../utils/classes'
 /*
  * Columns drop out as the screen narrows (details move under the name / service):
  *   md:  ID, name (+ WhatsApp underneath), service, received, status
- *   lg:  + WhatsApp, source     xl: + next follow-up     2xl: + email, location, category
+ *   lg:  + WhatsApp, phone, source     xl: + next follow-up     2xl: + email, location, category
  * Below md, rows become cards.
  */
 const COLUMNS = [
   { key: 'enquiry_no', label: 'Enquiry ID', sortable: true },
   { key: 'name', label: 'Full Name', sortable: true },
   { key: 'whatsapp', label: 'WhatsApp Number', className: 'hidden lg:table-cell' },
+  { key: 'phone', label: 'Phone Number', className: 'hidden lg:table-cell', full: true },
   { key: 'email', label: 'Email', className: 'hidden 2xl:table-cell', full: true },
   { key: 'location', label: 'Location', className: 'hidden 2xl:table-cell', full: true },
   { key: 'category', label: 'Service Category', className: 'hidden 2xl:table-cell', full: true },
@@ -96,6 +97,7 @@ export default function EnquiryTable({ enquiries, onAction, sort, onSort, compac
                 <td className={cn(td, 'hidden whitespace-nowrap text-body tabular-nums lg:table-cell')}>{e.whatsapp_number}</td>
                 {!compact && (
                   <>
+                    <td className={cn(td, 'hidden whitespace-nowrap text-body tabular-nums lg:table-cell')}>{e.phone || '—'}</td>
                     <td className={cn(td, 'hidden max-w-52 truncate text-body 2xl:table-cell')}>{e.email ?? '—'}</td>
                     <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{e.location ?? '—'}</td>
                     <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{e.category_name ?? '—'}</td>
@@ -155,7 +157,9 @@ export default function EnquiryTable({ enquiries, onAction, sort, onSort, compac
               </p>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <StatusBadge status={e.status} />
-                <span className="text-xs text-muted tabular-nums">{e.whatsapp_number}</span>
+                <span className="text-xs text-muted tabular-nums">
+                  {[e.whatsapp_number && `WhatsApp ${e.whatsapp_number}`, e.phone && e.phone !== e.whatsapp_number && `Phone ${e.phone}`].filter(Boolean).join(' · ')}
+                </span>
               </div>
               {e.next_follow_up && !compact && (
                 <p className={cn('mt-1.5 text-xs', new Date(e.next_follow_up) < new Date() ? 'font-medium text-error' : 'text-muted')}>
