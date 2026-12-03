@@ -7,7 +7,7 @@ import Modal from '../common/Modal'
 import Button from '../common/Button'
 import FormField from '../common/FormField'
 import { getCategoriesForFounder, getServicesForFounder } from '../../config/serviceCatalog'
-import { ENQUIRY_SOURCES, STATUSES, STATUS_ORDER } from '../../config/statusConfig'
+import { ENQUIRY_SOURCES } from '../../config/statusConfig'
 import { enquiryService } from '../../services/enquiry.service'
 import { getErrorMessage } from '../../services/api'
 import { useAuth } from '../../hooks/useAuth'
@@ -26,26 +26,23 @@ const schema = z.object({
   service_id: z.string().min(1, 'Choose a service'),
   source: z.string().min(1, 'Choose where the enquiry came from'),
   message: z.string().max(1000, 'Keep the message under 1000 characters'),
-  status: z.string().optional(),
 })
 
 const toFormValues = (enquiry) => ({
-  name: enquiry?.name ?? '',
-  whatsapp_number: enquiry?.whatsapp_number ?? '',
-  phone: enquiry?.phone ?? '',
-  email: enquiry?.email ?? '',
-  location: enquiry?.location ?? '',
-  category: enquiry?.category ?? '',
-  service_id: enquiry?.service_id ?? '',
-  source: enquiry?.source ?? '',
-  message: enquiry?.message ?? '',
-  status: 'new',
+  name: enquiry.name ?? '',
+  whatsapp_number: enquiry.whatsapp_number ?? '',
+  phone: enquiry.phone ?? '',
+  email: enquiry.email ?? '',
+  location: enquiry.location ?? '',
+  category: enquiry.category ?? '',
+  service_id: enquiry.service_id ?? '',
+  source: enquiry.source ?? '',
+  message: enquiry.message ?? '',
 })
 
-// Add (no `enquiry`) or edit. Mount only while open so the form starts fresh.
-export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
+// Edits an existing enquiry. Mount only while open so the form starts fresh.
+export default function EnquiryFormModal({ enquiry, onClose }) {
   const { user } = useAuth()
-  const isEdit = Boolean(enquiry)
   const categories = getCategoriesForFounder(user.id)
 
   const {
@@ -62,9 +59,8 @@ export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
 
   const submit = async (values) => {
     try {
-      const saved = isEdit ? await enquiryService.update(enquiry.id, values) : await enquiryService.create(values)
-      toast.success(isEdit ? 'Enquiry updated' : `Enquiry ${saved.enquiry_no} added`)
-      onSaved?.(saved)
+      await enquiryService.update(enquiry.id, values)
+      toast.success('Enquiry updated')
       onClose()
     } catch (error) {
       // Show Laravel validation errors next to the matching fields.
@@ -82,19 +78,15 @@ export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
       onClose={onClose}
       dismissible={!isSubmitting}
       size="lg"
-      title={isEdit ? `Edit enquiry ${enquiry.enquiry_no}` : 'Add enquiry'}
-      description={
-        isEdit
-          ? 'Update the client’s contact or service details.'
-          : 'Record an enquiry received by phone, WhatsApp, social media or in person. It will be assigned to you.'
-      }
+      title={`Edit enquiry ${enquiry.enquiry_no}`}
+      description="Update the client’s contact or service details."
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
           <Button type="submit" form="enquiry-form" loading={isSubmitting}>
-            {isEdit ? 'Save changes' : 'Add enquiry'}
+            Save changes
           </Button>
         </>
       }
@@ -166,7 +158,7 @@ export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
           )}
         </FormField>
 
-        <FormField id="enq-source" label="Enquiry source" error={errors.source?.message} className={isEdit ? 'sm:col-span-2' : undefined}>
+        <FormField id="enq-source" label="Enquiry source" error={errors.source?.message} className="sm:col-span-2">
           {(props) => (
             <select className={inputClasses(errors.source)} {...props} {...register('source')}>
               <option value="" disabled>
@@ -180,20 +172,6 @@ export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
             </select>
           )}
         </FormField>
-
-        {!isEdit && (
-          <FormField id="enq-status" label="Initial status" error={errors.status?.message}>
-            {(props) => (
-              <select className={inputClasses(errors.status)} {...props} {...register('status')}>
-                {STATUS_ORDER.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUSES[s].label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </FormField>
-        )}
 
         <FormField
           id="enq-message"

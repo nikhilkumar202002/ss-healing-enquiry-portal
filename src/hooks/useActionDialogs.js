@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 
 /*
  * One place to open the enquiry and follow-up dialogs from any page.
- * open('status' | 'schedule' | 'reschedule' | 'complete' | 'cancel' | 'edit' | 'add', payload)
+ * open('status' | 'schedule' | 'reschedule' | 'complete' | 'cancel' | 'edit', payload)
  * Render <ActionDialogs dialog={dialog} onClose={close} /> once on the page.
  */
 export function useActionDialogs() {

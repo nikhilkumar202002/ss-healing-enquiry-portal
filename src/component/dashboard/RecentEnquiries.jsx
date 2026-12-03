@@ -24,7 +24,7 @@ export default function RecentEnquiries({ enquiries = [], onAction }) {
       }
     >
       {enquiries.length === 0 ? (
-        <EmptyState icon={Inbox} title="No enquiries in this period" description="Try a longer date range, or add an enquiry you received offline." />
+        <EmptyState icon={Inbox} title="No enquiries in this period" description="Try a longer date range." />
       ) : (
         <EnquiryTable enquiries={enquiries} onAction={onAction} compact />
       )}

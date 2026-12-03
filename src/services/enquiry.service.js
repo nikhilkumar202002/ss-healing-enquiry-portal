@@ -4,7 +4,7 @@ import { notifyDataChanged } from './dataEvents'
 // Only send filters that are set.
 const clean = (params) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null))
 
-// Form values → API payload. The server assigns the founder from the token.
+// Edit form values → API payload.
 export function toEnquiryPayload(values) {
   return {
     name: values.name.trim(),
@@ -16,7 +16,6 @@ export function toEnquiryPayload(values) {
     service_id: values.service_id,
     source: values.source,
     message: values.message?.trim() || null,
-    ...(values.status && { status: values.status }),
   }
 }
 
@@ -40,11 +39,6 @@ export const enquiryService = {
   // Includes follow_ups and activities (proposed shape of GET /enquiries/:id).
   async get(id) {
     return unwrap(await api.get(`/enquiries/${id}`))
-  },
-
-  create(values) {
-    const payload = toEnquiryPayload(values)
-    return write(api.post('/enquiries', payload).then(unwrap))
   },
 
   update(id, values) {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FilterX, Inbox, Plus, SearchX } from 'lucide-react'
+import { FilterX, Inbox, SearchX } from 'lucide-react'
 import PageHeader from '../../component/common/PageHeader'
 import Card from '../../component/common/Card'
 import Button from '../../component/common/Button'
@@ -79,16 +79,7 @@ export default function Enquiries() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Enquiries"
-        description="Manage and track enquiries assigned to you."
-        actions={
-          <Button onClick={() => open('add')}>
-            <Plus className="size-4" aria-hidden="true" />
-            Add Enquiry
-          </Button>
-        }
-      />
+      <PageHeader title="Enquiries" description="Manage and track enquiries assigned to you." />
 
       <Card bodyClassName="p-0">
         {/* Toolbar */}
@@ -162,8 +153,7 @@ export default function Enquiries() {
             <EmptyState
               icon={Inbox}
               title="No enquiries yet"
-              description="Enquiries from the website appear here automatically. You can also add ones you received offline."
-              action={<Button size="sm" onClick={() => open('add')}>Add Enquiry</Button>}
+              description="Enquiries from the website appear here automatically."
             />
           )
         ) : (

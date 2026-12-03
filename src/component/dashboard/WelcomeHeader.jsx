@@ -1,9 +1,7 @@
-import { Plus } from 'lucide-react'
-import Button from '../common/Button'
 import DateRangeFilter from '../common/DateRangeFilter'
 import { formatFullDate, getFirstName, getGreeting } from '../../utils/format'
 
-export default function WelcomeHeader({ user, range, onRangeChange, onAddEnquiry }) {
+export default function WelcomeHeader({ user, range, onRangeChange }) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
@@ -17,13 +15,7 @@ export default function WelcomeHeader({ user, range, onRangeChange, onAddEnquiry
           Here's an overview of your enquiries and upcoming follow-ups.
         </p>
       </div>
-      <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center">
-        <DateRangeFilter value={range} onChange={onRangeChange} className="sm:w-56" />
-        <Button onClick={onAddEnquiry}>
-          <Plus className="size-4" aria-hidden="true" />
-          Add Enquiry
-        </Button>
-      </div>
+      <DateRangeFilter value={range} onChange={onRangeChange} className="sm:w-56" />
     </div>
   )
 }

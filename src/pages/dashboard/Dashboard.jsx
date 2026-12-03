@@ -57,7 +57,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <WelcomeHeader user={user} range={range} onRangeChange={setRange} onAddEnquiry={() => open('add')} />
+      <WelcomeHeader user={user} range={range} onRangeChange={setRange} />
 
       {!data && loading && <DashboardSkeleton />}
 

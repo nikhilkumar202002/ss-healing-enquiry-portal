@@ -9,13 +9,11 @@ import { getErrorMessage } from '../../services/api'
 import { formatDateTime } from '../../utils/format'
 
 // Renders whichever dialog useActionDialogs() opened.
-export default function ActionDialogs({ dialog, onClose, onEnquiryCreated }) {
+export default function ActionDialogs({ dialog, onClose }) {
   if (!dialog) return null
   const { type, enquiry, followUp } = dialog
 
   switch (type) {
-    case 'add':
-      return <EnquiryFormModal onClose={onClose} onSaved={onEnquiryCreated} />
     case 'edit':
       return <EnquiryFormModal enquiry={enquiry} onClose={onClose} />
     case 'status':
