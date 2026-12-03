@@ -1,51 +1,64 @@
 import { api, unwrap } from './api'
 import { notifyDataChanged } from './dataEvents'
-import { enquiryService } from './enquiry.service'
 
-async function patch(id, changes) {
-  return unwrap(await api.patch(`/follow-ups/${id}`, changes))
+// API follow-up → the shape the follow-up components use.
+export const toFollowUp = (f) => ({
+  ...f,
+  method: f.contact_method,
+  outcome_note: f.completion_notes,
+  enquiry: f.enquiry && { ...f.enquiry, service_name: f.enquiry.service?.name ?? '—' },
+})
+
+// Page tabs → API filters. today/upcoming/overdue are pending-only quick filters.
+function toListParams({ tab, q }) {
+  const params = { per_page: 100, search: q || undefined }
+  if (['today', 'upcoming', 'overdue'].includes(tab)) return { ...params, filter: tab }
+  if (tab === 'completed') return { ...params, status: 'completed', sort_by: 'scheduled_at', sort_order: 'desc' }
+  return params
 }
 
-async function create(payload) {
-  return unwrap(await api.post('/follow-ups', payload))
+const toSchedulePayload = ({ scheduled_at, method, notes }) => ({ scheduled_at, contact_method: method, notes: notes || null })
+
+async function write(promise) {
+  try {
+    return toFollowUp(unwrap(await promise))
+  } finally {
+    notifyDataChanged()
+  }
 }
 
 export const followUpService = {
   // tab: all | today | upcoming | overdue | completed → { data, summary }
-  async list(params = {}) {
-    const response = await api.get('/follow-ups', { params })
-    return { data: response.data.data, summary: response.data.meta?.summary ?? null }
+  async list({ tab = 'all', q = '' } = {}) {
+    const response = await api.get('/follow-ups', { params: toListParams({ tab, q }) })
+    return { data: response.data.data.map(toFollowUp), summary: response.data.meta?.summary ?? null }
   },
 
-  async schedule({ enquiry_id, scheduled_at, method, notes, reminder }) {
-    const result = await create({ enquiry_id, scheduled_at, method, notes: notes || null, reminder })
-    notifyDataChanged()
-    return result
+  schedule({ enquiry_id, ...values }) {
+    return write(api.post('/follow-ups', { enquiry_id, ...toSchedulePayload(values) }))
   },
 
-  async reschedule(id, { scheduled_at, method, notes, reminder }) {
-    const result = await patch(id, { scheduled_at, method, notes: notes || null, reminder })
-    notifyDataChanged()
-    return result
+  reschedule(id, values) {
+    return write(api.patch(`/follow-ups/${id}`, toSchedulePayload(values)))
   },
 
-  async cancel(id) {
-    const result = await patch(id, { status: 'cancelled' })
-    notifyDataChanged()
-    return result
+  cancel(id) {
+    return write(api.patch(`/follow-ups/${id}/cancel`))
   },
 
   /*
-   * Completes a follow-up, then (optionally) updates the enquiry status and
-   * schedules the next follow-up. Completed follow-ups are kept as history.
+   * Completes a follow-up and, in the same request, optionally updates the
+   * enquiry status and schedules the next follow-up. Completed follow-ups are
+   * kept as history.
    */
   async complete(followUp, { outcome, outcome_note, enquiry_status, next }) {
     try {
-      await patch(followUp.id, { status: 'completed', outcome, outcome_note: outcome_note || null })
-      if (enquiry_status && enquiry_status !== followUp.enquiry.status) {
-        await enquiryService.updateStatus(followUp.enquiry_id, { status: enquiry_status })
-      }
-      if (next) await create({ enquiry_id: followUp.enquiry_id, ...next })
+      await api.patch(`/follow-ups/${followUp.id}/complete`, {
+        outcome,
+        completion_notes: outcome_note || null,
+        enquiry_status: enquiry_status !== followUp.enquiry.status ? enquiry_status : null,
+        next_follow_up: next ? toSchedulePayload(next) : null,
+      })
     } finally {
       notifyDataChanged()
     }

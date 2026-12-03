@@ -6,7 +6,7 @@ import { CircleAlert, Info } from 'lucide-react'
 import Modal from '../common/Modal'
 import Button from '../common/Button'
 import FormField from '../common/FormField'
-import { FOLLOW_UP_METHODS, REMINDER_OPTIONS } from '../../config/statusConfig'
+import { FOLLOW_UP_METHODS } from '../../config/statusConfig'
 import { followUpService } from '../../services/followup.service'
 import { enquiryService } from '../../services/enquiry.service'
 import { getErrorMessage } from '../../services/api'
@@ -20,7 +20,6 @@ const schema = z
     date: z.string().min(1, 'Choose a date'),
     time: z.string().min(1, 'Choose a time'),
     method: z.string().min(1, 'Choose how you will follow up'),
-    reminder: z.string(),
     notes: z.string().max(500, 'Keep notes under 500 characters'),
   })
   .refine((v) => !v.date || !v.time || combineDateTime(v.date, v.time).getTime() > Date.now(), {
@@ -40,7 +39,6 @@ function defaults(followUp, enquiry) {
     date: toDateInput(existing ?? tomorrow),
     time: existing ? toTimeInput(existing) : '10:00',
     method: followUp?.method ?? 'whatsapp',
-    reminder: followUp?.reminder ?? '1h',
     notes: followUp?.notes ?? '',
   }
 }
@@ -67,7 +65,6 @@ export default function ScheduleFollowUpModal({ enquiry, followUp, onClose }) {
     const payload = {
       scheduled_at: combineDateTime(values.date, values.time).toISOString(),
       method: values.method,
-      reminder: values.reminder,
       notes: values.notes.trim(),
     }
     try {
@@ -141,21 +138,10 @@ export default function ScheduleFollowUpModal({ enquiry, followUp, onClose }) {
             {(props) => <input type="time" step={900} className={inputClasses(errors.time)} {...props} {...register('time')} />}
           </FormField>
 
-          <FormField id="fu-method" label="Follow-up method" error={errors.method?.message}>
+          <FormField id="fu-method" label="Follow-up method" error={errors.method?.message} className="sm:col-span-2">
             {(props) => (
               <select className={inputClasses(errors.method)} {...props} {...register('method')}>
                 {Object.entries(FOLLOW_UP_METHODS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </FormField>
-          <FormField id="fu-reminder" label="Reminder" optional hint="Saved now; reminders are sent once the server is connected.">
-            {(props) => (
-              <select className={inputClasses(false)} {...props} {...register('reminder')}>
-                {Object.entries(REMINDER_OPTIONS).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>

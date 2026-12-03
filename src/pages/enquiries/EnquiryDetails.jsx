@@ -18,9 +18,8 @@ import { useDataVersion } from '../../hooks/useDataVersion'
 import { useActionDialogs } from '../../hooks/useActionDialogs'
 import { enquiryService } from '../../services/enquiry.service'
 import { getStatusCode } from '../../services/api'
-import { getCategoryName } from '../../config/serviceCatalog'
 import { getFounderName } from '../../config/founders'
-import { FOLLOW_UP_METHODS, FOLLOW_UP_OUTCOMES, REMINDER_OPTIONS, sourceLabel } from '../../config/statusConfig'
+import { FOLLOW_UP_METHODS, FOLLOW_UP_OUTCOMES, sourceLabel } from '../../config/statusConfig'
 import { formatDate, formatDateTime, formatRelativeDay, formatTime } from '../../utils/format'
 import { followUpState } from '../../utils/followups'
 import { callNumber, emailHref, phoneHref, whatsappHref } from '../../utils/contact'
@@ -80,7 +79,6 @@ function FollowUpCard({ enquiry, open }) {
                 <Detail label="Scheduled date">{scheduledDate(pending.scheduled_at)}</Detail>
                 <Detail label="Scheduled time">{formatTime(pending.scheduled_at)}</Detail>
                 <Detail label="Method">{FOLLOW_UP_METHODS[pending.method]}</Detail>
-                <Detail label="Reminder">{REMINDER_OPTIONS[pending.reminder] ?? '—'}</Detail>
                 {pending.notes && <Detail label="Notes" className="col-span-2">{pending.notes}</Detail>}
               </dl>
             </div>
@@ -187,7 +185,7 @@ export default function EnquiryDetails() {
 
   const e = current
   const hasPending = e.follow_ups.some((f) => f.status === 'pending')
-  const showProgramme = ['courses', 'workshops'].includes(e.category)
+  const showProgramme = ['courses-on-wellness', 'workshops'].includes(e.category)
   const campaign = [e.utm_source, e.utm_medium, e.utm_campaign].filter(Boolean).join(' · ')
 
   return (
@@ -251,9 +249,9 @@ export default function EnquiryDetails() {
 
           <Card title="Service Information" titleId="service-title">
             <dl className="grid gap-4 sm:grid-cols-2">
-              <Detail label="Category">{getCategoryName(e.category)}</Detail>
+              <Detail label="Category">{e.category_name}</Detail>
               <Detail label="Interested service">{e.service_name}</Detail>
-              {showProgramme && <Detail label={e.category === 'courses' ? 'Programme' : 'Workshop'}>{e.service_name}</Detail>}
+              {showProgramme && <Detail label={e.category === 'courses-on-wellness' ? 'Programme' : 'Workshop'}>{e.service_name}</Detail>}
               <Detail label="Assigned to">{getFounderName(e.assigned_to)}</Detail>
               <Detail label="Originating page">
                 {e.origin_page && (

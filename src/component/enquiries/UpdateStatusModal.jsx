@@ -6,22 +6,16 @@ import StatusBadge from '../common/StatusBadge'
 import { STATUS_ORDER } from '../../config/statusConfig'
 import { enquiryService } from '../../services/enquiry.service'
 import { getErrorMessage } from '../../services/api'
-import { toDateInput } from '../../utils/format'
-import { cn, inputClasses } from '../../utils/classes'
+import { cn } from '../../utils/classes'
 
 export default function UpdateStatusModal({ enquiry, onClose }) {
   const [status, setStatus] = useState(enquiry.status)
-  const [convertedOn, setConvertedOn] = useState(toDateInput())
   const [saving, setSaving] = useState(false)
 
   const handleSave = async () => {
     setSaving(true)
     try {
-      await enquiryService.updateStatus(enquiry.id, {
-        status,
-        // Noon local time, so the date doesn't shift across time zones.
-        converted_at: status === 'converted' && convertedOn ? new Date(`${convertedOn}T12:00`).toISOString() : undefined,
-      })
+      await enquiryService.updateStatus(enquiry.id, { status })
       toast.success('Status updated')
       onClose()
     } catch (error) {
@@ -76,18 +70,6 @@ export default function UpdateStatusModal({ enquiry, onClose }) {
         </div>
       </fieldset>
 
-      {status === 'converted' && status !== enquiry.status && (
-        <label className="mt-4 block text-sm font-medium text-heading">
-          Conversion date <span className="font-normal text-muted">(optional)</span>
-          <input
-            type="date"
-            value={convertedOn}
-            max={toDateInput()}
-            onChange={(e) => setConvertedOn(e.target.value)}
-            className={cn(inputClasses(false), 'mt-1.5')}
-          />
-        </label>
-      )}
       {status === 'follow_up' && enquiry.status !== 'follow_up' && !enquiry.next_follow_up && (
         <p className="mt-3 text-xs text-muted">Tip: “Schedule follow-up” sets a date and time and updates the status for you.</p>
       )}

@@ -62,7 +62,7 @@ export default function CompleteFollowUpModal({ followUp, onClose }) {
         outcome_note: v.outcome_note.trim(),
         enquiry_status: v.enquiry_status,
         next: v.schedule_next
-          ? { scheduled_at: combineDateTime(v.next_date, v.next_time).toISOString(), method: v.next_method, reminder: '1h', notes: null }
+          ? { scheduled_at: combineDateTime(v.next_date, v.next_time).toISOString(), method: v.next_method, notes: null }
           : null,
       })
       toast.success(v.schedule_next ? 'Follow-up completed and next one scheduled' : 'Follow-up completed')

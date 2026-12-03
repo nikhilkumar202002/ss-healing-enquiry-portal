@@ -37,18 +37,12 @@ export const FOLLOW_UP_METHODS = {
   in_person: 'In-person Discussion',
 }
 
-export const REMINDER_OPTIONS = {
-  none: 'No reminder',
-  '15m': '15 minutes before',
-  '1h': '1 hour before',
-  '1d': '1 day before',
-}
-
+// Keys match the API's FollowUpOutcome values.
 export const FOLLOW_UP_OUTCOMES = {
+  contacted: 'Contacted',
   interested: 'Interested, wants to proceed',
-  needs_time: 'Needs more time',
-  booked: 'Booked a session or programme',
+  follow_up_required: 'Follow-up required',
+  converted: 'Converted',
   no_response: 'Could not reach the client',
   not_interested: 'Not interested',
-  other: 'Other',
 }

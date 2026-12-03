@@ -12,12 +12,11 @@ import DateRangeFilter from '../../component/common/DateRangeFilter'
 import Skeleton from '../../component/common/LoadingSkeleton'
 import EnquiryTable from '../../component/enquiries/EnquiryTable'
 import ActionDialogs from '../../component/enquiries/ActionDialogs'
-import { useAuth } from '../../hooks/useAuth'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useDataVersion } from '../../hooks/useDataVersion'
 import { useActionDialogs } from '../../hooks/useActionDialogs'
 import { enquiryService } from '../../services/enquiry.service'
-import { getCategoriesForFounder, getService, getServicesForFounder } from '../../config/serviceCatalog'
+import { catalogService } from '../../services/catalog.service'
 import { ENQUIRY_SOURCES, STATUSES, STATUS_ORDER } from '../../config/statusConfig'
 import { DATE_PRESETS, rangeToParams } from '../../config/dateRanges'
 import { cn, inputClasses } from '../../utils/classes'
@@ -27,7 +26,6 @@ const FILTER_KEYS = ['q', 'category', 'service', 'status', 'source', 'range', 'f
 const selectClass = cn(inputClasses(false), 'h-10 py-0 pr-8')
 
 export default function Enquiries() {
-  const { user } = useAuth()
   const version = useDataVersion()
   const [searchParams, setSearchParams] = useSearchParams()
   const { dialog, open, close } = useActionDialogs()
@@ -35,10 +33,14 @@ export default function Enquiries() {
 
   // Filters live in the URL, so links, refresh and back all work.
   const get = (key) => searchParams.get(key) ?? ''
-  const categories = getCategoriesForFounder(user.id)
-  const category = categories.some((c) => c.id === get('category')) ? get('category') : ''
-  const services = getServicesForFounder(user.id, category || undefined)
-  const service = services.some((s) => s.id === get('service')) ? get('service') : ''
+  // Category and service ids are the API's numeric ids (kept as strings in the URL).
+  const { data: catalog } = useAsyncData(() => catalogService.get(), 'catalog')
+  const categories = catalog?.categories ?? []
+  const allServices = catalog?.services ?? []
+  const validId = (list, value) => (/^\d+$/.test(value) && (!catalog || list.some((x) => String(x.id) === value)) ? value : '')
+  const category = validId(categories, get('category'))
+  const services = category ? allServices.filter((s) => String(s.category_id) === category) : allServices
+  const service = validId(category ? services : allServices, get('service'))
   const status = STATUSES[get('status')] ? get('status') : ''
   const source = ENQUIRY_SOURCES[get('source')] ? get('source') : ''
   const range = { preset: DATE_PRESETS[get('range')] ? get('range') : 'all', from: get('from') || undefined, to: get('to') || undefined }
@@ -59,7 +61,7 @@ export default function Enquiries() {
   }
 
   const setCategory = (value) => {
-    const keepService = value && getService(service)?.category_id === value
+    const keepService = value && String(allServices.find((s) => String(s.id) === service)?.category_id) === value
     update({ category: value, service: keepService ? service : '' })
   }
 

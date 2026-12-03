@@ -4,7 +4,6 @@ import Avatar from '../common/Avatar'
 import StatusBadge from '../common/StatusBadge'
 import ActionMenu from '../common/ActionMenu'
 import { enquiryMenuItems } from './enquiryActions'
-import { getCategoryName } from '../../config/serviceCatalog'
 import { sourceLabel } from '../../config/statusConfig'
 import { formatDate, formatDateTime, formatRelativeDay, formatTime } from '../../utils/format'
 import { cn } from '../../utils/classes'
@@ -22,11 +21,11 @@ const COLUMNS = [
   { key: 'email', label: 'Email', className: 'hidden 2xl:table-cell', full: true },
   { key: 'location', label: 'Location', className: 'hidden 2xl:table-cell', full: true },
   { key: 'category', label: 'Service Category', className: 'hidden 2xl:table-cell', full: true },
-  { key: 'service_name', label: 'Interested Service', sortable: true },
+  { key: 'service_name', label: 'Interested Service' },
   { key: 'source', label: 'Source', className: 'hidden lg:table-cell' },
   { key: 'created_at', label: 'Received Date', sortable: true },
   { key: 'status', label: 'Status', sortable: true },
-  { key: 'next_follow_up', label: 'Next Follow-up', sortable: true, className: 'hidden xl:table-cell', full: true },
+  { key: 'next_follow_up', label: 'Next Follow-up', className: 'hidden xl:table-cell', full: true },
 ]
 
 const th = 'px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-muted first:pl-5 last:pr-5'
@@ -99,14 +98,14 @@ export default function EnquiryTable({ enquiries, onAction, sort, onSort, compac
                   <>
                     <td className={cn(td, 'hidden max-w-52 truncate text-body 2xl:table-cell')}>{e.email ?? '—'}</td>
                     <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{e.location ?? '—'}</td>
-                    <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{getCategoryName(e.category)}</td>
+                    <td className={cn(td, 'hidden whitespace-nowrap text-body 2xl:table-cell')}>{e.category_name ?? '—'}</td>
                   </>
                 )}
                 <td className={td}>
                   <p className="max-w-52 truncate text-body" title={e.service_name}>
                     {e.service_name}
                   </p>
-                  <p className={cn('text-xs text-muted', !compact && '2xl:hidden')}>{getCategoryName(e.category)}</p>
+                  <p className={cn('text-xs text-muted', !compact && '2xl:hidden')}>{e.category_name ?? '—'}</p>
                 </td>
                 <td className={cn(td, 'hidden whitespace-nowrap text-body lg:table-cell')}>{sourceLabel(e.source)}</td>
                 <td className={cn(td, 'whitespace-nowrap')}>
