@@ -1,11 +1,11 @@
-import { api, unwrap, USE_MOCK_DATA, loadMock } from './api'
+import { api, unwrap, USE_MOCK_DATA, loadMock, replaceToken } from './api'
 
 const mock = async () => (await loadMock()).profile
 
 export const profileService = {
   async get() {
     if (USE_MOCK_DATA) return (await mock()).get()
-    return unwrap(await api.get('/profile'))
+    return unwrap(await api.get('/auth/me')).user
   },
 
   // `photo` is a File (or undefined to keep the current one).
@@ -24,6 +24,9 @@ export const profileService = {
 
   async changePassword({ current_password, password, password_confirmation }) {
     if (USE_MOCK_DATA) return (await mock()).changePassword()
-    return unwrap(await api.put('/profile/password', { current_password, password, password_confirmation }))
+    // The API revokes every existing token and returns a fresh one for this session.
+    const result = unwrap(await api.put('/auth/change-password', { current_password, password, password_confirmation }))
+    if (result?.access_token) replaceToken(result.access_token)
+    return result
   },
 }

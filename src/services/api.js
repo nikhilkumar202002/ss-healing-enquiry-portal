@@ -20,6 +20,12 @@ export function storeToken(token, remember) {
   ;(remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token)
 }
 
+// Swap in a re-issued token (e.g. after a password change) in the same storage.
+export function replaceToken(token) {
+  const remember = localStorage.getItem(TOKEN_KEY) !== null
+  storeToken(token, remember)
+}
+
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY)
   sessionStorage.removeItem(TOKEN_KEY)
