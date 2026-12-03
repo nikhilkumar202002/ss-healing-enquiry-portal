@@ -1,11 +1,5 @@
 import axios from 'axios'
 
-// Demo data only ever runs in development. Production builds always call the API.
-export const USE_MOCK_DATA = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_DATA !== 'false'
-
-// Loaded on demand so the demo data never ships in a production bundle.
-export const loadMock = () => import('../data/mock/mockApi.js')
-
 export const TOKEN_KEY = 'ssh_auth_token'
 
 export const api = axios.create({
@@ -54,6 +48,3 @@ export const getErrorMessage = (error, fallback = 'Something went wrong. Please 
   error?.response?.data?.message ?? (error?.request && !error?.response ? 'Could not reach the server. Check your connection.' : null) ?? error?.message ?? fallback
 
 export const getStatusCode = (error) => error?.response?.status
-
-// Success messages must not suggest demo data reached a server.
-export const savedMessage = (message) => (USE_MOCK_DATA ? `${message} (demo data)` : message)

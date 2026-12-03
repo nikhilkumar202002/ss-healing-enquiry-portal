@@ -4,13 +4,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
-import { ArrowLeft, Check, CircleAlert, Eye, EyeOff, Info, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, Eye, EyeOff, X } from 'lucide-react'
 import PageHeader from '../../component/common/PageHeader'
 import Card from '../../component/common/Card'
 import Button from '../../component/common/Button'
 import FormField from '../../component/common/FormField'
 import { profileService } from '../../services/profile.service'
-import { getErrorMessage, USE_MOCK_DATA } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { cn, inputClasses } from '../../utils/classes'
 
 const RULES = [
@@ -79,13 +79,6 @@ export default function ChangePassword() {
       <PageHeader title="Change password" description="Choose a strong password to keep your enquiries safe." />
 
       <div className="max-w-xl">
-        {USE_MOCK_DATA && (
-          <div className="mb-5 flex gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Demo mode: password changes need the live server, so nothing will be changed here.
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(submit)} noValidate>
           <Card>
             {errors.root && (

@@ -5,7 +5,7 @@ import ScheduleFollowUpModal from '../followups/ScheduleFollowUpModal'
 import CompleteFollowUpModal from '../followups/CompleteFollowUpModal'
 import ConfirmDialog from '../common/ConfirmDialog'
 import { followUpService } from '../../services/followup.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { formatDateTime } from '../../utils/format'
 
 // Renders whichever dialog useActionDialogs() opened.
@@ -37,7 +37,7 @@ export default function ActionDialogs({ dialog, onClose, onEnquiryCreated }) {
           onConfirm={async () => {
             try {
               await followUpService.cancel(followUp.id)
-              toast.success(savedMessage('Follow-up cancelled'))
+              toast.success('Follow-up cancelled')
             } catch (error) {
               toast.error(getErrorMessage(error, 'Could not cancel the follow-up.'))
               throw error

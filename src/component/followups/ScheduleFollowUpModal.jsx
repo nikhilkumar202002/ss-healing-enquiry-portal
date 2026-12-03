@@ -9,7 +9,7 @@ import FormField from '../common/FormField'
 import { FOLLOW_UP_METHODS, REMINDER_OPTIONS } from '../../config/statusConfig'
 import { followUpService } from '../../services/followup.service'
 import { enquiryService } from '../../services/enquiry.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { combineDateTime, formatDateTime, toDateInput, toTimeInput, DAY_MS } from '../../utils/format'
 import { cn, inputClasses } from '../../utils/classes'
@@ -73,7 +73,7 @@ export default function ScheduleFollowUpModal({ enquiry, followUp, onClose }) {
     try {
       if (isReschedule) await followUpService.reschedule(followUp.id, payload)
       else await followUpService.schedule({ enquiry_id: Number(values.enquiry_id), ...payload })
-      toast.success(savedMessage(isReschedule ? 'Follow-up rescheduled' : 'Follow-up scheduled'))
+      toast.success(isReschedule ? 'Follow-up rescheduled' : 'Follow-up scheduled')
       onClose()
     } catch (error) {
       setError('root', { message: getErrorMessage(error, 'Could not save the follow-up.') })

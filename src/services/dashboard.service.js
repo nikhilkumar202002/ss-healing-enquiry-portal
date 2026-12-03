@@ -1,4 +1,4 @@
-import { api, unwrap, USE_MOCK_DATA, loadMock } from './api'
+import { api, unwrap } from './api'
 
 /*
  * GET /dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD, proposed response:
@@ -15,7 +15,6 @@ import { api, unwrap, USE_MOCK_DATA, loadMock } from './api'
  */
 export const dashboardService = {
   async get({ from, to }) {
-    if (USE_MOCK_DATA) return (await loadMock()).dashboard.get({ from, to })
     return unwrap(await api.get('/dashboard', { params: { from, to } }))
   },
 }

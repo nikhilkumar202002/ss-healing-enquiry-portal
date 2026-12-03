@@ -15,7 +15,7 @@ import { CardSkeleton } from '../../component/common/LoadingSkeleton'
 import { useAuth } from '../../hooks/useAuth'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { profileService } from '../../services/profile.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { ROLE_LABELS } from '../../config/founders'
 import { isValidPhone } from '../../utils/contact'
 import { cn, inputClasses } from '../../utils/classes'
@@ -63,11 +63,11 @@ function ProfileForm({ profile }) {
 
   const submit = async (values) => {
     try {
-      const updated = await profileService.update({ ...values, photo: photo?.file, photoPreview: photo?.preview })
+      const updated = await profileService.update({ ...values, photo: photo?.file })
       updateUser(updated)
       reset({ name: updated.name, designation: updated.designation ?? '', phone: updated.phone ?? '' })
       setPhoto(null)
-      toast.success(savedMessage('Profile updated'))
+      toast.success('Profile updated')
     } catch (error) {
       setError('root', { message: getErrorMessage(error, 'Could not save your profile.') })
     }

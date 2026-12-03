@@ -1,7 +1,5 @@
-import { api, unwrap, unwrapPage, USE_MOCK_DATA, loadMock } from './api'
+import { api, unwrap, unwrapPage } from './api'
 import { notifyDataChanged } from './dataEvents'
-
-const mock = async () => (await loadMock()).enquiries
 
 // Only send filters that are set.
 const clean = (params) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null))
@@ -31,47 +29,39 @@ async function write(promise) {
 export const enquiryService = {
   // → { data: [...], meta: { current_page, last_page, per_page, total } }
   async list(params = {}) {
-    if (USE_MOCK_DATA) return (await mock()).list(clean(params))
     return unwrapPage(await api.get('/enquiries', { params: clean(params) }))
   },
 
   // Lightweight list for "related enquiry" pickers.
   async options() {
-    if (USE_MOCK_DATA) return (await mock()).options()
     return unwrap(await api.get('/enquiries', { params: { per_page: 200, fields: 'options' } }))
   },
 
   // Includes follow_ups and activities (proposed shape of GET /enquiries/:id).
   async get(id) {
-    if (USE_MOCK_DATA) return (await mock()).get(id)
     return unwrap(await api.get(`/enquiries/${id}`))
   },
 
   create(values) {
     const payload = toEnquiryPayload(values)
-    return write(USE_MOCK_DATA ? mock().then((m) => m.create(payload)) : api.post('/enquiries', payload).then(unwrap))
+    return write(api.post('/enquiries', payload).then(unwrap))
   },
 
   update(id, values) {
     const payload = toEnquiryPayload(values)
-    return write(USE_MOCK_DATA ? mock().then((m) => m.update(id, payload)) : api.patch(`/enquiries/${id}`, payload).then(unwrap))
+    return write(api.patch(`/enquiries/${id}`, payload).then(unwrap))
   },
 
   updateStatus(id, { status, converted_at }) {
     const body = { status, ...(converted_at && { converted_at }) }
-    return write(
-      USE_MOCK_DATA ? mock().then((m) => m.updateStatus(id, body)) : api.patch(`/enquiries/${id}/status`, body).then(unwrap),
-    )
+    return write(api.patch(`/enquiries/${id}/status`, body).then(unwrap))
   },
 
   async listNotes(id) {
-    if (USE_MOCK_DATA) return (await mock()).listNotes(id)
     return unwrap(await api.get(`/enquiries/${id}/notes`))
   },
 
   addNote(id, body) {
-    return write(
-      USE_MOCK_DATA ? mock().then((m) => m.addNote(id, { body })) : api.post(`/enquiries/${id}/notes`, { body }).then(unwrap),
-    )
+    return write(api.post(`/enquiries/${id}/notes`, { body }).then(unwrap))
   },
 }

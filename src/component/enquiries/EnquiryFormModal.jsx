@@ -9,7 +9,7 @@ import FormField from '../common/FormField'
 import { getCategoriesForFounder, getServicesForFounder } from '../../config/serviceCatalog'
 import { ENQUIRY_SOURCES, STATUSES, STATUS_ORDER } from '../../config/statusConfig'
 import { enquiryService } from '../../services/enquiry.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { useAuth } from '../../hooks/useAuth'
 import { isValidPhone } from '../../utils/contact'
 import { cn, inputClasses } from '../../utils/classes'
@@ -63,7 +63,7 @@ export default function EnquiryFormModal({ enquiry, onClose, onSaved }) {
   const submit = async (values) => {
     try {
       const saved = isEdit ? await enquiryService.update(enquiry.id, values) : await enquiryService.create(values)
-      toast.success(savedMessage(isEdit ? 'Enquiry updated' : `Enquiry ${saved.enquiry_no} added`))
+      toast.success(isEdit ? 'Enquiry updated' : `Enquiry ${saved.enquiry_no} added`)
       onSaved?.(saved)
       onClose()
     } catch (error) {

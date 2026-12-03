@@ -8,7 +8,7 @@ import Button from '../common/Button'
 import FormField from '../common/FormField'
 import { FOLLOW_UP_METHODS, FOLLOW_UP_OUTCOMES, STATUSES, STATUS_ORDER } from '../../config/statusConfig'
 import { followUpService } from '../../services/followup.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { combineDateTime, daysAgoInput, formatDateTime, toDateInput } from '../../utils/format'
 import { cn, inputClasses } from '../../utils/classes'
 
@@ -65,7 +65,7 @@ export default function CompleteFollowUpModal({ followUp, onClose }) {
           ? { scheduled_at: combineDateTime(v.next_date, v.next_time).toISOString(), method: v.next_method, reminder: '1h', notes: null }
           : null,
       })
-      toast.success(savedMessage(v.schedule_next ? 'Follow-up completed and next one scheduled' : 'Follow-up completed'))
+      toast.success(v.schedule_next ? 'Follow-up completed and next one scheduled' : 'Follow-up completed')
       onClose()
     } catch (error) {
       setError('root', { message: getErrorMessage(error, 'Could not complete the follow-up.') })

@@ -1,23 +1,18 @@
-import { api, unwrap, USE_MOCK_DATA, loadMock } from './api'
+import { api, unwrap } from './api'
 import { notifyDataChanged } from './dataEvents'
 import { enquiryService } from './enquiry.service'
 
-const mock = async () => (await loadMock()).followUps
-
 async function patch(id, changes) {
-  if (USE_MOCK_DATA) return (await mock()).update(id, changes)
   return unwrap(await api.patch(`/follow-ups/${id}`, changes))
 }
 
 async function create(payload) {
-  if (USE_MOCK_DATA) return (await mock()).create(payload)
   return unwrap(await api.post('/follow-ups', payload))
 }
 
 export const followUpService = {
   // tab: all | today | upcoming | overdue | completed → { data, summary }
   async list(params = {}) {
-    if (USE_MOCK_DATA) return (await mock()).list(params)
     const response = await api.get('/follow-ups', { params })
     return { data: response.data.data, summary: response.data.meta?.summary ?? null }
   },

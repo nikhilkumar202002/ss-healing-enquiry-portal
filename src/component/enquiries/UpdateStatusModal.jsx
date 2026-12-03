@@ -5,7 +5,7 @@ import Button from '../common/Button'
 import StatusBadge from '../common/StatusBadge'
 import { STATUS_ORDER } from '../../config/statusConfig'
 import { enquiryService } from '../../services/enquiry.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { toDateInput } from '../../utils/format'
 import { cn, inputClasses } from '../../utils/classes'
 
@@ -22,7 +22,7 @@ export default function UpdateStatusModal({ enquiry, onClose }) {
         // Noon local time, so the date doesn't shift across time zones.
         converted_at: status === 'converted' && convertedOn ? new Date(`${convertedOn}T12:00`).toISOString() : undefined,
       })
-      toast.success(savedMessage('Status updated'))
+      toast.success('Status updated')
       onClose()
     } catch (error) {
       toast.error(getErrorMessage(error, 'Could not update the status.'))

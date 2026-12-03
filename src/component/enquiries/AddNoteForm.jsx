@@ -2,7 +2,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import Button from '../common/Button'
 import { enquiryService } from '../../services/enquiry.service'
-import { getErrorMessage, savedMessage } from '../../services/api'
+import { getErrorMessage } from '../../services/api'
 import { cn, inputClasses } from '../../utils/classes'
 
 const MAX = 1000
@@ -21,7 +21,7 @@ export default function AddNoteForm({ enquiryId }) {
     try {
       await enquiryService.addNote(enquiryId, body)
       setBody('')
-      toast.success(savedMessage('Note added'))
+      toast.success('Note added')
     } catch (e) {
       setError(getErrorMessage(e, 'Could not add the note.'))
     } finally {
