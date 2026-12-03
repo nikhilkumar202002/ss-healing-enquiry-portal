@@ -14,10 +14,10 @@ export default function EnquirySources({ sources = [] }) {
         <EmptyState icon={Share2} title="No enquiries in this period" description="The source breakdown appears once enquiries arrive." />
       ) : (
         <ul className="space-y-3.5">
-          {sources.map(({ source, count }) => (
+          {sources.map(({ source, label, count }) => (
             <li key={source}>
               <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                <span className="truncate text-body">{sourceLabel(source)}</span>
+                <span className="truncate text-body">{label ?? sourceLabel(source)}</span>
                 <span className="shrink-0">
                   <span className="font-medium text-heading tabular-nums">{count}</span>
                   <span className="ml-1.5 inline-block w-8 text-right text-xs text-muted tabular-nums">{percent(count, total)}%</span>
