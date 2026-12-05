@@ -1,13 +1,6 @@
 import { api, unwrap } from './api'
 import { notifyDataChanged } from './dataEvents'
 
-/*
- * Service catalogue management (GET/PUT/POST/DELETE /catalogue/...).
- * Unlike GET /services (catalog.service.js), this sees the whole catalogue:
- * inactive categories and services, and services without a founder.
- */
-
-// API category (with services) → the shape the services screen uses.
 const toCategory = (c) => ({
   id: c.id,
   name: c.name,
@@ -42,6 +35,9 @@ const toServicePayload = ({ category_id, name, slug, description, is_active, fou
   is_active,
   founder_ids: founder_ids.map(Number),
 })
+
+// Form field names ← API field names, for mapping 422 errors onto inputs.
+export const SERVICE_FIELD_MAP = { service_category_id: 'category_id', founder_ids: 'founder_ids' }
 
 async function write(promise) {
   try {
