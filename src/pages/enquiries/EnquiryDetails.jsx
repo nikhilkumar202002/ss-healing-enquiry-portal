@@ -252,7 +252,7 @@ export default function EnquiryDetails() {
               <Detail label="Category">{e.category_name}</Detail>
               <Detail label="Interested service">{e.service_name}</Detail>
               {showProgramme && <Detail label={e.category === 'courses-on-wellness' ? 'Programme' : 'Workshop'}>{e.service_name}</Detail>}
-              <Detail label="Assigned to">{getFounderName(e.assigned_to)}</Detail>
+              <Detail label="Assigned to">{e.assigned_founder_name ?? getFounderName(e.assigned_to)}</Detail>
               <Detail label="Originating page">
                 {e.origin_page && (
                   <a href={`${WEBSITE}${e.origin_page}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">

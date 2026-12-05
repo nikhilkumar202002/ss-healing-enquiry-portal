@@ -47,6 +47,7 @@ export const toEnquiry = (e) => ({
   category: e.service?.category?.slug ?? null,
   category_name: e.service?.category?.name ?? null,
   assigned_to: e.assigned_founder?.id ?? null,
+  assigned_founder_name: e.assigned_founder?.name ?? null,
   next_follow_up: e.next_follow_up?.scheduled_at ?? null,
   utm_source: e.utm?.source ?? null,
   utm_medium: e.utm?.medium ?? null,

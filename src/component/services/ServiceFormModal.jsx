@@ -160,7 +160,9 @@ export default function ServiceFormModal({ service, categoryId, categories, foun
             {errors.founder_ids?.message ??
               (noFounders
                 ? 'With no founder, the service is hidden from the website and can’t receive enquiries.'
-                : 'Enquiries for this service go to these founders.')}
+                : founderValue.length > 1
+                  ? 'If the visitor doesn’t pick a founder, each founder here gets their own copy of the enquiry.'
+                  : 'Website enquiries for this service go to this founder.')}
           </p>
         </fieldset>
 
