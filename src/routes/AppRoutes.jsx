@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import('../pages/dashboard/Dashboard'))
 const Enquiries = lazy(() => import('../pages/enquiries/Enquiries'))
 const EnquiryDetails = lazy(() => import('../pages/enquiries/EnquiryDetails'))
 const FollowUps = lazy(() => import('../pages/followups/FollowUps'))
+const Services = lazy(() => import('../pages/services/Services'))
 const Profile = lazy(() => import('../pages/profile/Profile'))
 const ChangePassword = lazy(() => import('../pages/profile/ChangePassword'))
 const NotFound = lazy(() => import('../pages/errors/NotFound'))
@@ -34,6 +35,7 @@ export default function AppRoutes() {
           <Route path="/enquiries" element={page(<Enquiries />)} />
           <Route path="/enquiries/:id" element={page(<EnquiryDetails />)} />
           <Route path="/follow-ups" element={page(<FollowUps />)} />
+          <Route path="/services" element={page(<Services />)} />
           <Route path="/profile" element={page(<Profile />)} />
           <Route path="/profile/change-password" element={page(<ChangePassword />)} />
         </Route>

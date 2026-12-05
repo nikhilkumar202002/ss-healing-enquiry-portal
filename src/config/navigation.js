@@ -1,4 +1,4 @@
-import { LayoutDashboard, Inbox, CalendarClock, UserRound } from 'lucide-react'
+import { LayoutDashboard, Inbox, CalendarClock, Layers, UserRound } from 'lucide-react'
 
 export const NAV_SECTIONS = [
   {
@@ -8,6 +8,10 @@ export const NAV_SECTIONS = [
       { to: '/enquiries', label: 'Enquiries', icon: Inbox },
       { to: '/follow-ups', label: 'Follow-ups', icon: CalendarClock },
     ],
+  },
+  {
+    label: 'Catalogue',
+    items: [{ to: '/services', label: 'Services', icon: Layers }],
   },
   {
     label: 'Account',
@@ -26,6 +30,8 @@ export function getPageMeta(pathname) {
         : { title: 'Enquiries', crumbs: [{ label: 'Workspace' }, { label: 'Enquiries' }] }
     case 'follow-ups':
       return { title: 'Follow-ups', crumbs: [{ label: 'Workspace' }, { label: 'Follow-ups' }] }
+    case 'services':
+      return { title: 'Services', crumbs: [{ label: 'Catalogue' }, { label: 'Services' }] }
     case 'profile':
       return sub === 'change-password'
         ? { title: 'Change password', crumbs: [{ label: 'Account' }, { label: 'My Profile', to: '/profile' }, { label: 'Change password' }] }

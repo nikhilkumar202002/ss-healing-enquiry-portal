@@ -48,3 +48,10 @@ export const getErrorMessage = (error, fallback = 'Something went wrong. Please 
   error?.response?.data?.message ?? (error?.request && !error?.response ? 'Could not reach the server. Check your connection.' : null) ?? error?.message ?? fallback
 
 export const getStatusCode = (error) => error?.response?.status
+
+// Laravel 422s: { message: 'Validation failed', errors: { field: ['…'] } } → { field: '…' }.
+export const getFieldErrors = (error) =>
+  Object.fromEntries(Object.entries(error?.response?.data?.errors ?? {}).map(([field, messages]) => [field, [].concat(messages)[0]]))
+
+// The first field error when there is one (e.g. "This service has enquiries…"), else the usual message.
+export const getFirstErrorMessage = (error, fallback) => Object.values(getFieldErrors(error))[0] ?? getErrorMessage(error, fallback)
