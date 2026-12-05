@@ -8,8 +8,9 @@ import EmptyState from '../../component/common/EmptyState'
 import ErrorState from '../../component/common/ErrorState'
 import SearchInput from '../../component/common/SearchInput'
 import ConfirmDialog from '../../component/common/ConfirmDialog'
-import { CardSkeleton } from '../../component/common/LoadingSkeleton'
-import CategorySection from '../../component/services/CategorySection'
+import Skeleton from '../../component/common/LoadingSkeleton'
+import Card from '../../component/common/Card'
+import ServiceTable from '../../component/services/ServiceTable'
 import CategoryFormModal from '../../component/services/CategoryFormModal'
 import ServiceFormModal from '../../component/services/ServiceFormModal'
 import { useAsyncData } from '../../hooks/useAsyncData'
@@ -75,6 +76,25 @@ export default function Services() {
       .filter((row) => row.show)
   }, [catalogue, q, status, filtered])
 
+  const groups = visible.map(({ category, services }) => {
+    const index = catalogue.indexOf(category)
+    return {
+      category,
+      services,
+      reorder: filtered
+        ? null
+        : {
+            busy: saving,
+            first: index === 0,
+            last: index === catalogue.length - 1,
+            moveCategory: (delta) => arrange(move(catalogue, index, delta)),
+            moveService: (serviceIndex, delta) =>
+              arrange(catalogue.map((c) => (c === category ? { ...c, services: move(c.services, serviceIndex, delta) } : c))),
+          },
+    }
+  })
+  const shownServices = visible.reduce((sum, g) => sum + g.services.length, 0)
+
   const setParam = (key, value) => {
     const next = new URLSearchParams(searchParams)
     if (value && !(key === 'status' && value === 'all')) next.set(key, value)
@@ -139,74 +159,56 @@ export default function Services() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-card sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-1 flex gap-1 overflow-x-auto px-1" role="group" aria-label="Filter by status">
-          {STATUS_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              aria-pressed={status === t.key}
-              onClick={() => setParam('status', t.key)}
-              className={cn(
-                'shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
-                status === t.key ? 'bg-lavender text-primary' : 'text-muted hover:bg-slate-50 hover:text-heading',
-              )}
-            >
-              {t.label}
-              {catalogue && <span className="ml-1.5 text-xs opacity-70">{counts[t.key]}</span>}
-            </button>
-          ))}
+      <Card bodyClassName="p-0">
+        <div className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="-mx-1 flex gap-1 overflow-x-auto px-1" role="group" aria-label="Filter by status">
+            {STATUS_TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                aria-pressed={status === t.key}
+                onClick={() => setParam('status', t.key)}
+                className={cn(
+                  'shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
+                  status === t.key ? 'bg-lavender text-primary' : 'text-muted hover:bg-slate-50 hover:text-heading',
+                )}
+              >
+                {t.label}
+                {catalogue && <span className="ml-1.5 text-xs opacity-70">{counts[t.key]}</span>}
+              </button>
+            ))}
+          </div>
+          <SearchInput value={q} onChange={(v) => setParam('q', v)} placeholder="Search services or categories" label="Search services" className="lg:w-80" />
         </div>
-        <SearchInput value={q} onChange={(v) => setParam('q', v)} placeholder="Search services or categories" label="Search services" className="lg:w-80" />
-      </div>
 
-      {filtered && catalogue && <p className="-mt-3 text-[13px] text-muted">Clear the search and status filter to change the order.</p>}
-
-      {!data && loading ? (
-        <div className="space-y-5" aria-busy="true" aria-label="Loading services">
-          {Array.from({ length: 3 }, (_, i) => (
-            <CardSkeleton key={i} lines={4} />
-          ))}
-        </div>
-      ) : !data && error ? (
-        <ErrorState title="We couldn't load the services" error={error} onRetry={() => setRetry((r) => r + 1)} />
-      ) : catalogue.length === 0 ? (
-        <EmptyState
-          icon={Layers}
-          title="No categories yet"
-          description="Start by adding a category, then add the services within it."
-          action={<Button onClick={() => open('category')}>Add category</Button>}
-        />
-      ) : visible.length === 0 ? (
-        <EmptyState icon={Layers} title="No services match your filters" description="Try a different name or status." />
-      ) : (
-        <div className={cn('space-y-5 transition-opacity', loading && !saving && 'opacity-60')} aria-busy={loading || saving}>
-          {visible.map(({ category, services }) => {
-            const index = catalogue.indexOf(category)
-            return (
-              <CategorySection
-                key={category.id}
-                category={category}
-                services={services}
-                activeFounderIds={activeFounderIds}
-                onAction={handleAction}
-                reorder={
-                  filtered
-                    ? null
-                    : {
-                        busy: saving,
-                        first: index === 0,
-                        last: index === catalogue.length - 1,
-                        moveCategory: (delta) => arrange(move(catalogue, index, delta)),
-                        moveService: (serviceIndex, delta) =>
-                          arrange(catalogue.map((c) => (c === category ? { ...c, services: move(c.services, serviceIndex, delta) } : c))),
-                      }
-                }
-              />
-            )
-          })}
-        </div>
-      )}
+        {!data && loading ? (
+          <div className="space-y-3 border-t border-line p-5" aria-busy="true" aria-label="Loading services">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} className="h-11 w-full" />
+            ))}
+          </div>
+        ) : !data && error ? (
+          <ErrorState className="border-t border-line" title="We couldn't load the services" error={error} onRetry={() => setRetry((r) => r + 1)} />
+        ) : catalogue.length === 0 ? (
+          <EmptyState
+            className="border-t border-line"
+            icon={Layers}
+            title="No categories yet"
+            description="Start by adding a category, then add the services within it."
+            action={<Button onClick={() => open('category')}>Add category</Button>}
+          />
+        ) : visible.length === 0 ? (
+          <EmptyState className="border-t border-line" icon={Layers} title="No services match your filters" description="Try a different name or status." />
+        ) : (
+          <div className={cn('transition-opacity', loading && !saving && 'opacity-60')} aria-busy={loading || saving}>
+            <ServiceTable groups={groups} activeFounderIds={activeFounderIds} onAction={handleAction} />
+            <p className="border-t border-line px-5 py-3.5 text-[13px] text-muted" aria-live="polite">
+              {shownServices} {shownServices === 1 ? 'service' : 'services'} in {visible.length} {visible.length === 1 ? 'category' : 'categories'}
+              {filtered && ' · Clear the search and status filter to change the order.'}
+            </p>
+          </div>
+        )}
+      </Card>
 
       {dialog?.type === 'category' && <CategoryFormModal category={dialog.category} onClose={close} />}
       {dialog?.type === 'service' && (
